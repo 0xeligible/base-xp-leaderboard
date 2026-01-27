@@ -1,0 +1,16 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1.0.0",
+    "name": "Base XP Leaderboard",
+    "iconUrl": "https://base-xp-leaderboard.vercel.app/next.svg",
+    "homeUrl": "https://base-xp-leaderboard.vercel.app",
+    "imageUrl": "https://base-xp-leaderboard.vercel.app/next.svg",
+    "buttonText": "Open XP",
+    "webhookUrl": "https://base-xp-leaderboard.vercel.app/api/webhook"
+  }
+}
