@@ -1,65 +1,100 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useState, useMemo } from "react";
+
+const XP_RULES = { POST: 10, REPLY: 3, LIKE: 1 };
+
+const GET_TIER = (xp: number) => {
+  if (xp >= 5000) return "Base God";
+  if (xp >= 2000) return "Based Legend";
+  if (xp >= 750) return "Based Builder";
+  if (xp >= 150) return "Resident";
+  return "Onlooker";
+};
+
+export default function Page() {
+  const [user, setUser] = useState({ name: "", posts: 0, replies: 0, likes: 0 });
+  const [leaderboard, setLeaderboard] = useState([
+    { name: "Vitalik.eth", xp: 4500 },
+    { name: "Jesse.base.eth", xp: 3800 },
+    { name: "Briansky", xp: 1200 },
+  ]);
+
+  const currentXP = useMemo(() => {
+    return (
+      user.posts * XP_RULES.POST +
+      user.replies * XP_RULES.REPLY +
+      user.likes * XP_RULES.LIKE
+    );
+  }, [user]);
+
+  const handleJoin = () => {
+    if (!user.name) return;
+    const updated = [...leaderboard, { name: user.name, xp: currentXP }]
+      .sort((a, b) => b.xp - a.xp);
+    setLeaderboard(updated);
+  };
+
+  const shareOnFarcaster = () => {
+    const rank = leaderboard.findIndex((u) => u.name === user.name) + 1;
+    const text = `I'm ranked #${rank} on the Base XP Leaderboard with ${currentXP} XP 🔵`;
+    window.open(
+      `https://warpcast.com/~/compose?text=${encodeURIComponent(text)}`,
+      "_blank"
+    );
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-black text-white p-4 max-w-md mx-auto">
+      <h1 className="text-2xl font-bold mb-6 text-blue-500">BASE XP</h1>
+
+      <input
+        placeholder="Farcaster username"
+        className="w-full p-3 bg-zinc-900 rounded mb-4"
+        onChange={(e) => setUser({ ...user, name: e.target.value })}
+      />
+
+      <div className="grid grid-cols-3 gap-2 mb-4">
+        {["posts", "replies", "likes"].map((k) => (
+          <input
+            key={k}
+            type="number"
+            placeholder={k}
+            className="p-2 bg-zinc-900 rounded text-center"
+            onChange={(e) =>
+              setUser({ ...user, [k]: parseInt(e.target.value) || 0 })
+            }
+          />
+        ))}
+      </div>
+
+      <div className="text-center mb-4">
+        <div className="text-4xl font-bold text-blue-500">{currentXP} XP</div>
+        <div className="text-sm text-zinc-400">{GET_TIER(currentXP)}</div>
+      </div>
+
+      <button
+        onClick={handleJoin}
+        className="w-full bg-blue-600 py-3 rounded mb-6"
+      >
+        Join Leaderboard
+      </button>
+
+      {leaderboard.map((u, i) => (
+        <div key={i} className="flex justify-between py-2 border-b border-zinc-800">
+          <span>#{i + 1} {u.name}</span>
+          <span className="text-blue-400">{u.xp} XP</span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      ))}
+
+      {user.name && (
+        <button
+          onClick={shareOnFarcaster}
+          className="mt-6 w-full border border-blue-500 py-3 rounded"
+        >
+          Share on Farcaster 🔵
+        </button>
+      )}
     </div>
   );
 }
